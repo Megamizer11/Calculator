@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "Lexer.h"
+#include "Parser.h"
 
 int main(int argc, const char *argv[]) {
     printf("Hello world\n");

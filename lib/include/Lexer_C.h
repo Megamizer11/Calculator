@@ -10,7 +10,7 @@
                 tokensCount++;\
                 lastPos = i;
 
-enum TokenType {
+typedef enum {
     NUMBER,
     OPPAR,
     CLPAR,
@@ -19,7 +19,7 @@ enum TokenType {
     MULT,
     DIVIDE,
     _TOKENTYPES_COUNT
-};
+} TokenTypeEnum;
 const char* _TokenTypes[] = {"NUMBER", "OPPAR", "CLPAR", "PLUS", "MINUS", "MULT", "DIVIDE"};
 
 typedef struct {

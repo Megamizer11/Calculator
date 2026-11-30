@@ -5,7 +5,7 @@
 int main(int argc, const char *argv[]) {
     printf("Hello world\n");
     Token* tokens = NULL;
-    int tokensCount = lexAnalysis("1+2", &tokens);
+    int tokensCount = lexAnalysis("1-2*3", &tokens);
     for (int i = 0; i < tokensCount; i++) {
         print(tokens[i]);
     }

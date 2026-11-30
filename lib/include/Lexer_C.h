@@ -79,6 +79,12 @@ int lexAnalysis(const char* code, Token *outputTokens[]) {
             // Здесь i - индекс конца текущего токена, lastPos - индекс конца предыдущего токена
             // Тогда, начало текущего токена = lastPos+1
             APPEND_TOKEN(PLUS)
+        } else if (ch == '-') {
+            APPEND_TOKEN(MINUS)
+        } else if (ch == '*') {
+            APPEND_TOKEN(MULT)
+        } else if (ch == '/') {
+            APPEND_TOKEN(DIVIDE)
         }
         else if (isdigit(ch)) {
             if (i == codeLen - 1) {

@@ -38,66 +38,61 @@ typedef struct Parser {
     int tokensLen;
     int pos;
     ExprNode rootNode;
-    // ExprNode* nodes;
-    // int nodesLen;
 } Parser;
 
 void printNodeExpr(ExprNode* node, int indent);
 
-void printNodeNum(NumberNode* node, int indent) {
+void _printNodeNum(NumberNode* node, int indent) {
     for (int i = 0; i < indent; i++) printf(" ");
     if (node == NULL) { printf("NUMBER NODE IS NULL POINTER"); exit(EXIT_FAILURE); }
     printf("NUMBER: \"%s\"\n", node->number.literal);
 }
 
-void printNodeBin(BinNode* node, int indent) {
+void _printNodeBin(BinNode* node, int indent) {
     for (int i = 0; i < indent; i++) printf(" ");
     if (node == NULL) { printf("BINAR NODE IS NULL POINTER"); exit(EXIT_FAILURE); }
-    // printf("ND %d", node->oper.pos);
     printf("BINAR: \"%s\"\n", node->oper.literal);
 
     
     if (node->left->type == EXPR_NUMBER) {
-        printNodeNum(node->left->data.numberNode, indent + 2);
+        _printNodeNum(node->left->data.numberNode, indent + 2);
     } else {
-        printNodeBin(node->left->data.binNode, indent + 2);
+        _printNodeBin(node->left->data.binNode, indent + 2);
     }
 
     if (node->right->type == EXPR_NUMBER) {
-        printNodeNum(node->right->data.numberNode, indent + 2);
+        _printNodeNum(node->right->data.numberNode, indent + 2);
     } else {
-        printNodeBin(node->right->data.binNode, indent + 2);
+        _printNodeBin(node->right->data.binNode, indent + 2);
     }
-    // printNodeExpr(node->left, indent + 2);
-    // printNodeExpr(node->right, indent + 2);
 }
+
+// void printNodeExpr(ExprNode* node, int indent) {
+//     for (int i = 0; i < indent; i++) printf(" ");
+//     if (node == NULL) { printf("EXPR NODE IS NULL POINTER"); exit(EXIT_FAILURE); }
+//     if (node->type == EXPR_NUMBER) {
+//         printf("EXPR_NUMBER:\n");
+//         _printNodeNum(node->data.numberNode, indent);
+//     } else {
+//         printf("EXPR_BINAR:\n");
+//         _printNodeBin(node->data.binNode, indent);
+//     }
+    
+// }
 
 void printNodeExpr(ExprNode* node, int indent) {
-    for (int i = 0; i < indent; i++) printf(" ");
     if (node == NULL) { printf("EXPR NODE IS NULL POINTER"); exit(EXIT_FAILURE); }
+    for (int i = 0; i < indent; i++) printf(" ");
     if (node->type == EXPR_NUMBER) {
-        printf("EXPR_NUMBER:\n");
-        printNodeNum(node->data.numberNode, indent);
+        if (node == NULL) { printf("NUMBER NODE IS NULL POINTER"); exit(EXIT_FAILURE); }
+        printf("NUMBER: \"%s\"\n", node->data.numberNode->number.literal);
     } else {
-        printf("EXPR_BINAR:\n");
-        printNodeBin(node->data.binNode, indent);
+        if (node == NULL) { printf("BINAR NODE IS NULL POINTER"); exit(EXIT_FAILURE); }
+        printf("BINAR: \"%s\"\n", node->data.binNode->oper.literal);
+        printNodeExpr(node->data.binNode->left, indent + 2);
+        printNodeExpr(node->data.binNode->right, indent + 2);
     }
-    
 }
-
-// Token match(Token tokens[], int tokensLen, ExprNode required) {
-//     for (int i = 0; i < tokensLen; i++) {
-        
-//     }
-// }
-
-// void validatePos(Parser* parser) {
-//     size_t realTokensLen = sizeof(parser->tokens) / sizeof(parser->tokens[0]);
-//     if (parser->pos >= realTokensLen) {
-//         printf("Parser position error: position (%d) >= real tokens length (%d), (computed tokens length = %d)", parser->pos, realTokensLen, parser->tokensLen);
-//         exit(EXIT_FAILURE);
-//     }
-// }
 
 void validatePos(Parser* parser) {
     if (parser->pos >= parser->tokensLen) {
@@ -131,7 +126,6 @@ Token* match(Parser* parser, TokenTypeEnum required) {
     return NULL;
 }
 
-// Абсолютная халтура, но если делать переменное число аргументов, то это будет очень небезопасно
 Token* match2(Parser* parser, TokenTypeEnum required, TokenTypeEnum required2) {
     if (parser->pos < parser->tokensLen) {
         Token* curToken = getCurToken(parser);
@@ -154,104 +148,6 @@ NumberNode* parseNumber(Parser* parser) {
     numberNode->number = *matchedToken;
     return numberNode;
 }
-
-// ExprNode* parseMultDiv(Parser* parser) {
-//     validatePos(parser);
-//     // Token* curToken = &parser->tokens[parser->pos];
-//     Token* matchedToken = match(parser, NUMBER);
-// }
-
-// ExprNode* parsePlusMinus(Parser* parser) {
-//     validatePos(parser);
-//     // Token* curToken = &parser->tokens[parser->pos];
-//     ExprNode* matchedLeft = (ExprNode*)malloc(sizeof(ExprNode));
-//     matchedLeft->type = EXPR_NUMBER;
-//     matchedLeft->data.numberNode = parseNumber(parser);
-//     ExprNode* matchedRight = (ExprNode*)malloc(sizeof(ExprNode));
-//     Token* oper = match(parser, PLUS);
-//     while (oper) {
-//         matchedRight->type = EXPR_NUMBER;
-//         matchedRight->data.numberNode = parseNumber(parser);
-
-//         ExprNode* bufferedLeft = (ExprNode*)malloc(sizeof(ExprNode));
-//         *bufferedLeft = *matchedLeft;
-//         ExprNode* bufferedRight = (ExprNode*)malloc(sizeof(ExprNode));
-//         *bufferedRight = *matchedRight;
-//         // bufferedLeft->type = EXPR_NUMBER;
-//         // bufferedLeft->data.numberNode = (NumberNode*)malloc(sizeof(NumberNode));
-//         // ExprNode bufferedLeft;
-//         // bufferedLeft.type = EXPR_NUMBER;
-//         // bufferedLeft.data.numberNode = (NumberNode*)malloc(sizeof(NumberNode));
-//         // ExprNode* bufferedLeftPtr = 
-
-//         // matchedRight->type = EXPR_NUMBER;
-//         // printf("BUFF_NODE: %d, %d, req: %d\n", matchedRight->type, bufferedLeft->type, EXPR_NUMBER);
-//         BinNode newBinNode = {bufferedLeft, bufferedRight, *oper};
-//         // newBinNode.left->type = bufferedLeft->type;
-//         // newBinNode.right->type = bufferedRight->type;
-//         matchedLeft->type = EXPR_BINAR;
-//         matchedLeft->data.binNode = (BinNode*)malloc(sizeof(BinNode));
-//         *(matchedLeft->data.binNode) = newBinNode;
-//         matchedLeft->data.binNode->left->type = bufferedLeft->type;
-
-//         oper = match(parser, PLUS);
-//         // printf("MATCHED: %p\n", oper);
-//     }
-//     return matchedLeft;
-// }
-
-// ExprNode* parsePlusMinus(Parser* parser) {
-//     validatePos(parser);
-//     ExprNode* left = (ExprNode*)malloc(sizeof(ExprNode));
-//     left->type = EXPR_NUMBER;
-//     left->data.numberNode = parseNumber(parser);
-//     ExprNode* right;
-//     Token* oper = match(parser, PLUS);
-//     while (oper) {
-//         right = (ExprNode*)malloc(sizeof(ExprNode));
-//         right->type = EXPR_NUMBER;
-//         right->data.numberNode = parseNumber(parser);
-
-//         ExprNode* bufferedLeft = (ExprNode*)malloc(sizeof(ExprNode));
-//         *bufferedLeft = *left;
-//         // ExprNode* bufferedRight = (ExprNode*)malloc(sizeof(ExprNode));
-//         // *bufferedRight = *right;
-
-//         BinNode newBinNode = {bufferedLeft, right, *oper};
-//         left->type = EXPR_BINAR;
-//         left->data.binNode = (BinNode*)malloc(sizeof(BinNode));
-//         *(left->data.binNode) = newBinNode;
-//         left->data.binNode->left->type = bufferedLeft->type;
-
-//         oper = match(parser, PLUS);
-//     }
-//     return left;
-// }
-
-// ExprNode* parsePlusMinus(Parser* parser) {
-//     validatePos(parser);
-//     ExprNode* left = (ExprNode*)malloc(sizeof(ExprNode));
-//     left->type = EXPR_NUMBER;
-//     left->data.numberNode = parseNumber(parser);
-//     Token* oper = match(parser, PLUS);
-//     while (oper) {
-//         ExprNode* right = (ExprNode*)malloc(sizeof(ExprNode));
-//         right->type = EXPR_NUMBER;
-//         right->data.numberNode = parseNumber(parser);
-
-//         ExprNode* bufferedLeft = (ExprNode*)malloc(sizeof(ExprNode));
-//         *bufferedLeft = *left;
-
-//         BinNode newLeft = {bufferedLeft, right, *oper};
-
-//         left->type = EXPR_BINAR;
-//         left->data.binNode = (BinNode*)malloc(sizeof(BinNode));
-//         *(left->data.binNode) = newLeft;
-
-//         oper = match(parser, PLUS);
-//     }
-//     return left;
-// }
 
 ExprNode* parseMultDiv(Parser* parser) {
     validatePos(parser);
@@ -281,12 +177,10 @@ ExprNode* parseMultDiv(Parser* parser) {
 
 ExprNode* parsePlusMinus(Parser* parser) {
     validatePos(parser);
-    ExprNode* left = (ExprNode*)malloc(sizeof(ExprNode));
-    left = parseMultDiv(parser);
+    ExprNode* left = parseMultDiv(parser);
     Token* oper = match2(parser, PLUS, MINUS);
     while (oper) {
-        ExprNode* right = (ExprNode*)malloc(sizeof(ExprNode));
-        right = parseMultDiv(parser);
+        ExprNode* right = parseMultDiv(parser);
 
         ExprNode* newLeft = (ExprNode*)malloc(sizeof(ExprNode));
         newLeft->type = EXPR_BINAR;
@@ -303,40 +197,62 @@ ExprNode* parsePlusMinus(Parser* parser) {
     return left;
 }
 
-// ExprNode* parsePlusMinus2(Parser* parser) {
-//     validatePos(parser);
-    
-//     ExprNode* left = (ExprNode*)malloc(sizeof(ExprNode));
-//     left->type = EXPR_NUMBER;
-//     left->data.numberNode = parseNumber(parser);
-
-//     Token* oper = match(parser, PLUS);
-//     while (oper) {
-//         ExprNode* right = (ExprNode*)malloc(sizeof(ExprNode));
-//         right->type = EXPR_NUMBER;
-//         right->data.numberNode = parseNumber(parser);
-
-//         ExprNode* newLeft = (ExprNode*)malloc(sizeof(ExprNode));
-//         newLeft->type = EXPR_BINAR;
-//         newLeft->data.binNode = (BinNode*)malloc(sizeof(BinNode));
+// void _freeNumberNode(NumberNode* node) {
+//     if (node == NULL)
+//         return;
         
-//         newLeft->data.binNode->left = left;   // Просто передаем старый указатель
-//         newLeft->data.binNode->right = right; // И новый правый указатель
-//         newLeft->data.binNode->oper = *oper;    // (уточните имя поля токена в вашей структуре)
-
-//         left = newLeft; // Теперь корень поддерева — это новый бинарный узел
-//         oper = match(parser, PLUS);
-//     }
-    
-//     return left;
+//     free(node);
 // }
+
+// void _freeBinNode(BinNode* node) {
+//     if (node == NULL)
+//         return;
+
+//     if (node->left->type == EXPR_NUMBER) {
+//         _freeNumberNode(node->left->data.numberNode);
+//     } else {
+//         _freeBinNode(node->left->data.binNode);
+//     }
+
+//     if (node->right->type == EXPR_NUMBER) {
+//         _freeNumberNode(node->right->data.numberNode);
+//     } else {
+//         _freeBinNode(node->right->data.binNode);
+//     }
+//     free(node);
+// }
+
+// void freeExprNode(ExprNode* node) {
+//     if (node == NULL)
+//         return;
+
+//     if (node->type == EXPR_NUMBER) {
+//         _freeNumberNode(node->data.numberNode);
+//     } else {
+//         _freeBinNode(node->data.binNode);
+//     }
+//     free(node);
+// }
+
+void freeExprNode(ExprNode* node) {
+    if (node == NULL)
+        return;
+
+    if (node->type == EXPR_NUMBER) {
+        if (node->data.numberNode != NULL)
+            free(node->data.numberNode);
+    } else {
+        if (node->data.binNode != NULL) {
+            freeExprNode(node->data.binNode->left);
+            freeExprNode(node->data.binNode->right);
+            free(node->data.binNode);
+        }
+    }
+    free(node);
+}
 
 void parse(Token tokens[], int tokensLen, ExprNode** outputNodes) {
     ExprNode rootNode;
     Parser parser = {tokens, tokensLen, 0, rootNode};
     *outputNodes = parsePlusMinus(&parser);
-    // Token* tokenPtr;
-    // for (int i = 0; i < tokensLen; i++) {
-    //     tokenPtr = &tokens[i];
-    // }
 }

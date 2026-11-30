@@ -13,6 +13,7 @@ int main(int argc, const char *argv[]) {
     ExprNode* rootNode;
     parse(tokens, tokensCount, &rootNode);
     printNodeExpr(rootNode, 0);
+    freeExprNode(rootNode);
     free(tokens);
     return 0;
 }

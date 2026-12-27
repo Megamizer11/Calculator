@@ -20,7 +20,8 @@ typedef enum {
     DIVIDE,
     _TOKENTYPES_COUNT
 } TokenTypeEnum;
-const char* _TokenTypes[] = {"NUMBER", "OPPAR", "CLPAR", "PLUS", "MINUS", "MULT", "DIVIDE"};
+// const char* _TokenTypes[] = {"NUMBER", "OPPAR", "CLPAR", "PLUS", "MINUS", "MULT", "DIVIDE"};
+const char* _TokenTypes[] = {"NUMBER", "(", ")", "+", "-", "*", "/"};
 
 typedef struct {
     TokenTypeEnum type;
@@ -85,6 +86,10 @@ int lexAnalysis(const char* code, Token *outputTokens[]) {
             APPEND_TOKEN(MULT)
         } else if (ch == '/') {
             APPEND_TOKEN(DIVIDE)
+        } else if (ch == '(') {
+            APPEND_TOKEN(OPPAR)
+        } else if (ch == ')') {
+            APPEND_TOKEN(CLPAR)
         }
         else if (isdigit(ch)) {
             if (i == codeLen - 1) {

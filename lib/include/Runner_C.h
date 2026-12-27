@@ -23,12 +23,12 @@ int runBinNode(BinNode* node) {
         case MINUS: return left - right;
         case MULT: return left * right;
         case DIVIDE: return left / right;
-        // default:
-        //     raiseError(true, "runBinNode error: unknown tokenType value \"" + tokenTypeOperatorValue);
+        default:
+            RAISE_ERROR(true, "runBinNode error: unknown tokenType value \"" + tokenTypeOperatorValue);
         }
     
     // raiseError(true, "runBinNode error: function was not finished for some reason");
-    printf("runBinNode error: function was not finished for some reason");
+    // printf("runBinNode error: function was not finished for some reason");
     return -1;
 }
 
@@ -39,6 +39,33 @@ int runExprNode(ExprNode* node) {
         return runBinNode(node->data.binNode);
     }
 
-    raiseError(true, "runExprNode error: function was not finished for some reason");
+    RAISE_ERROR(true, "runExprNode error: function was not finished for some reason");
     return -1;
+}
+
+void test(const char* expression) {
+    Token* tokens = NULL;
+    int tokensCount = lexAnalysis(expression, &tokens);
+    for (int i = 0; i < tokensCount; i++) {
+        print(tokens[i]);
+    }
+    // printf("TOKENS_PTR: %p\nCOMPUTED_TOKENS_LENGTH: %d\nREAL_TOKENS_LENGTH: %d\nSIZEOF: ALL=%d, EL=%d\n", tokens, tokensCount, sizeof(tokens) / sizeof(tokens[0]), sizeof(*tokens), sizeof(tokens[0]));
+    ExprNode* rootNode;
+    parse(tokens, tokensCount, &rootNode, expression);
+    printNodeExpr(rootNode, 0);
+    int result = runExprNode(rootNode);
+    printf("RESULT: %d\n", result);
+    freeExprNode(rootNode);
+    free(tokens);
+}
+
+int solve(const char* expression) {
+    Token* tokens = NULL;
+    int tokensCount = lexAnalysis(expression, &tokens);
+    ExprNode* rootNode;
+    parse(tokens, tokensCount, &rootNode, expression);
+    int result = runExprNode(rootNode);
+    freeExprNode(rootNode);
+    free(tokens);
+    return result;
 }

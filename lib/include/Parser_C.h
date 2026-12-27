@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 
+#include "utils.h"
 #include "Lexer_C.h"
 
 // #define VALIDATE_POS char* errorMsg = validatePos(parser); if (errorMsg)
@@ -38,47 +39,8 @@ typedef struct Parser {
     int tokensLen;
     int pos;
     ExprNode rootNode;
+    const char* text;
 } Parser;
-
-// void printNodeExpr(ExprNode* node, int indent);
-
-// void _printNodeNum(NumberNode* node, int indent) {
-//     for (int i = 0; i < indent; i++) printf(" ");
-//     if (node == NULL) { printf("NUMBER NODE IS NULL POINTER"); exit(EXIT_FAILURE); }
-//     printf("NUMBER: \"%s\"\n", node->number.literal);
-// }
-
-// void _printNodeBin(BinNode* node, int indent) {
-//     for (int i = 0; i < indent; i++) printf(" ");
-//     if (node == NULL) { printf("BINAR NODE IS NULL POINTER"); exit(EXIT_FAILURE); }
-//     printf("BINAR: \"%s\"\n", node->oper.literal);
-
-    
-//     if (node->left->type == EXPR_NUMBER) {
-//         _printNodeNum(node->left->data.numberNode, indent + 2);
-//     } else {
-//         _printNodeBin(node->left->data.binNode, indent + 2);
-//     }
-
-//     if (node->right->type == EXPR_NUMBER) {
-//         _printNodeNum(node->right->data.numberNode, indent + 2);
-//     } else {
-//         _printNodeBin(node->right->data.binNode, indent + 2);
-//     }
-// }
-
-// void printNodeExpr(ExprNode* node, int indent) {
-//     for (int i = 0; i < indent; i++) printf(" ");
-//     if (node == NULL) { printf("EXPR NODE IS NULL POINTER"); exit(EXIT_FAILURE); }
-//     if (node->type == EXPR_NUMBER) {
-//         printf("EXPR_NUMBER:\n");
-//         _printNodeNum(node->data.numberNode, indent);
-//     } else {
-//         printf("EXPR_BINAR:\n");
-//         _printNodeBin(node->data.binNode, indent);
-//     }
-    
-// }
 
 void printNodeExpr(ExprNode* node, int indent) {
     if (node == NULL) { printf("EXPR NODE IS NULL POINTER"); exit(EXIT_FAILURE); }
@@ -138,6 +100,64 @@ Token* match2(Parser* parser, TokenTypeEnum required, TokenTypeEnum required2) {
     return NULL;
 }
 
+// char* getTooltipRequireText(Parser* parser) {
+//     int pos = parser->pos;
+//     char* tooltip = (char*)malloc(strlen(parser->text) + 1);
+//     strcpy(tooltip, parser->text);
+//     // char* tooltip = malloc(15);
+//     int curTokenLen = strlen(getCurToken(parser)->literal);
+//     concatenate(&tooltip, "\n");
+//     concatenate(&tooltip, repeatedString(pos, ' '));
+//     concatenate(&tooltip, repeatedString(curTokenLen, '^'));
+//     concatenate(&tooltip, "\n");
+//     // char* extraStr = repeatedString(pos, ' ');
+//     // char* temp = realloc(tooltip, size(tooltip) + strlen(extraStr));
+//     // ASSERT_NON_NULL(temp)
+//     // tooltip = strcat(tooltip, repeatedString(pos, ' '));
+//     // tooltip = strcat(tooltip, "^");
+//     return tooltip;
+// }
+
+char* getTooltipRequireText(Parser* parser) {
+    int pos = parser->pos;
+    char* tooltip = (char*)malloc(13);
+    strcpy(tooltip, "Error here: ");
+    int curTokenLen = strlen(getCurToken(parser)->literal);
+    concatenate(&tooltip, parser->text);
+    concatenate(&tooltip, "\n");
+    concatenate(&tooltip, repeatedString(pos + 12, ' '));
+    concatenate(&tooltip, repeatedString(curTokenLen, '^'));
+    concatenate(&tooltip, "\n");
+    return tooltip;
+}
+
+Token* require(Parser* parser, TokenTypeEnum required) {
+    RAISE_ERROR(parser->pos >= parser->tokensLen, "Parser error: out of the tokens, Required token \"%s\"", _TokenTypes[required])
+    Token* curToken = match(parser, required);
+    if (curToken && curToken->tokenType.type == required)
+        return curToken;
+    // raiseError(true, strcat("Required token ", _TokenTypes[required]))
+    char* tooltip = getTooltipRequireText(parser);
+    printf("%s", tooltip);
+    RAISE_ERROR(true, "Required token \"%s\" at: %d", _TokenTypes[required], parser->pos);
+}
+
+ExprNode* createNumberNode() {
+    ExprNode* num = (ExprNode*)malloc(sizeof(ExprNode));
+    num->type = EXPR_NUMBER;
+    return num;
+}
+
+ExprNode* createBinNode() {
+    ExprNode* bin = (ExprNode*)malloc(sizeof(ExprNode));
+    bin->type = EXPR_BINAR;
+    bin->data.binNode = (BinNode*)malloc(sizeof(BinNode));
+    return bin;
+}
+
+
+ExprNode* parseExpression(Parser* parser);
+
 NumberNode* parseNumber(Parser* parser) {
     Token* matchedToken = match(parser, NUMBER);
     if (matchedToken == NULL) {
@@ -149,20 +169,27 @@ NumberNode* parseNumber(Parser* parser) {
     return numberNode;
 }
 
+ExprNode* parseParentheses(Parser* parser) {
+    Token* oppar = match(parser, OPPAR);
+    if (oppar) {
+        ExprNode* exprNode = parseExpression(parser);
+        require(parser, CLPAR);
+        ASSERT_NON_NULL(exprNode)
+        return exprNode;
+    }
+    ExprNode* num = createNumberNode();
+    num->data.numberNode = parseNumber(parser);
+    return num;
+}
+
 ExprNode* parseMultDiv(Parser* parser) {
     validatePos(parser);
-    ExprNode* left = (ExprNode*)malloc(sizeof(ExprNode));
-    left->type = EXPR_NUMBER;
-    left->data.numberNode = parseNumber(parser);
+    ExprNode* left = parseParentheses(parser);
     Token* oper = match2(parser, MULT, DIVIDE);
     while (oper) {
-        ExprNode* right = (ExprNode*)malloc(sizeof(ExprNode));
-        right->type = EXPR_NUMBER;
-        right->data.numberNode = parseNumber(parser);
+        ExprNode* right = parseParentheses(parser);
 
-        ExprNode* newLeft = (ExprNode*)malloc(sizeof(ExprNode));
-        newLeft->type = EXPR_BINAR;
-        newLeft->data.binNode = (BinNode*)malloc(sizeof(BinNode));
+        ExprNode* newLeft = createBinNode();
 
         newLeft->data.binNode->left = left;
         newLeft->data.binNode->right = right;
@@ -182,9 +209,7 @@ ExprNode* parsePlusMinus(Parser* parser) {
     while (oper) {
         ExprNode* right = parseMultDiv(parser);
 
-        ExprNode* newLeft = (ExprNode*)malloc(sizeof(ExprNode));
-        newLeft->type = EXPR_BINAR;
-        newLeft->data.binNode = (BinNode*)malloc(sizeof(BinNode));
+        ExprNode* newLeft = createBinNode();
 
         newLeft->data.binNode->left = left;
         newLeft->data.binNode->right = right;
@@ -197,42 +222,9 @@ ExprNode* parsePlusMinus(Parser* parser) {
     return left;
 }
 
-// void _freeNumberNode(NumberNode* node) {
-//     if (node == NULL)
-//         return;
-        
-//     free(node);
-// }
-
-// void _freeBinNode(BinNode* node) {
-//     if (node == NULL)
-//         return;
-
-//     if (node->left->type == EXPR_NUMBER) {
-//         _freeNumberNode(node->left->data.numberNode);
-//     } else {
-//         _freeBinNode(node->left->data.binNode);
-//     }
-
-//     if (node->right->type == EXPR_NUMBER) {
-//         _freeNumberNode(node->right->data.numberNode);
-//     } else {
-//         _freeBinNode(node->right->data.binNode);
-//     }
-//     free(node);
-// }
-
-// void freeExprNode(ExprNode* node) {
-//     if (node == NULL)
-//         return;
-
-//     if (node->type == EXPR_NUMBER) {
-//         _freeNumberNode(node->data.numberNode);
-//     } else {
-//         _freeBinNode(node->data.binNode);
-//     }
-//     free(node);
-// }
+ExprNode* parseExpression(Parser* parser) {
+    return parsePlusMinus(parser);
+}
 
 void freeExprNode(ExprNode* node) {
     if (node == NULL)
@@ -251,8 +243,10 @@ void freeExprNode(ExprNode* node) {
     free(node);
 }
 
-void parse(Token tokens[], int tokensLen, ExprNode** outputNodes) {
+void parse(Token tokens[], int tokensLen, ExprNode** outputNodes, const char* text) {
     ExprNode rootNode;
-    Parser parser = {tokens, tokensLen, 0, rootNode};
+    Parser parser = {tokens, tokensLen, 0, rootNode, text};
     *outputNodes = parsePlusMinus(&parser);
+    if (parser.pos != tokensLen)
+        RAISE_ERROR(true, "Parser error: end of expression expected but \"%s\" was given", getCurToken(&parser)->literal)
 }

@@ -23,7 +23,7 @@ typedef enum {
 const char* _TokenTypes[] = {"NUMBER", "OPPAR", "CLPAR", "PLUS", "MINUS", "MULT", "DIVIDE"};
 
 typedef struct {
-    int type;
+    TokenTypeEnum type;
 } TokenType;
 
 typedef struct {

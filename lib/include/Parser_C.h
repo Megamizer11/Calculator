@@ -40,32 +40,32 @@ typedef struct Parser {
     ExprNode rootNode;
 } Parser;
 
-void printNodeExpr(ExprNode* node, int indent);
+// void printNodeExpr(ExprNode* node, int indent);
 
-void _printNodeNum(NumberNode* node, int indent) {
-    for (int i = 0; i < indent; i++) printf(" ");
-    if (node == NULL) { printf("NUMBER NODE IS NULL POINTER"); exit(EXIT_FAILURE); }
-    printf("NUMBER: \"%s\"\n", node->number.literal);
-}
+// void _printNodeNum(NumberNode* node, int indent) {
+//     for (int i = 0; i < indent; i++) printf(" ");
+//     if (node == NULL) { printf("NUMBER NODE IS NULL POINTER"); exit(EXIT_FAILURE); }
+//     printf("NUMBER: \"%s\"\n", node->number.literal);
+// }
 
-void _printNodeBin(BinNode* node, int indent) {
-    for (int i = 0; i < indent; i++) printf(" ");
-    if (node == NULL) { printf("BINAR NODE IS NULL POINTER"); exit(EXIT_FAILURE); }
-    printf("BINAR: \"%s\"\n", node->oper.literal);
+// void _printNodeBin(BinNode* node, int indent) {
+//     for (int i = 0; i < indent; i++) printf(" ");
+//     if (node == NULL) { printf("BINAR NODE IS NULL POINTER"); exit(EXIT_FAILURE); }
+//     printf("BINAR: \"%s\"\n", node->oper.literal);
 
     
-    if (node->left->type == EXPR_NUMBER) {
-        _printNodeNum(node->left->data.numberNode, indent + 2);
-    } else {
-        _printNodeBin(node->left->data.binNode, indent + 2);
-    }
+//     if (node->left->type == EXPR_NUMBER) {
+//         _printNodeNum(node->left->data.numberNode, indent + 2);
+//     } else {
+//         _printNodeBin(node->left->data.binNode, indent + 2);
+//     }
 
-    if (node->right->type == EXPR_NUMBER) {
-        _printNodeNum(node->right->data.numberNode, indent + 2);
-    } else {
-        _printNodeBin(node->right->data.binNode, indent + 2);
-    }
-}
+//     if (node->right->type == EXPR_NUMBER) {
+//         _printNodeNum(node->right->data.numberNode, indent + 2);
+//     } else {
+//         _printNodeBin(node->right->data.binNode, indent + 2);
+//     }
+// }
 
 // void printNodeExpr(ExprNode* node, int indent) {
 //     for (int i = 0; i < indent; i++) printf(" ");
